@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pg-genexec"
+version = "0.1.0"
+description = "Generate and register verified pg_genexec pipelines"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.10"
+dependencies = ["psycopg[binary]>=3.1,<4", "openai>=1.54,<3"]
+
+[project.scripts]
+pg-genexec = "pg_genexec.pg_genexec_cli:main"
+
+[tool.setuptools]
+packages = ["pg_genexec"]
+
+[tool.setuptools.package-dir]
+pg_genexec = "."
+
+[tool.setuptools.package-data]
+pg_genexec = ["ir_schema.json"]
