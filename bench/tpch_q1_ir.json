@@ -1,0 +1,61 @@
+{
+  "pipeline_name": "tpch_q1",
+  "table": "public.lineitem",
+  "params": [],
+  "scan_cols": [
+    "l_shipdate",
+    "l_returnflag",
+    "l_linestatus",
+    "l_quantity",
+    "l_extendedprice",
+    "l_discount",
+    "l_tax"
+  ],
+  "ops": [
+    {"op": "Filter", "col": "l_shipdate", "cmp": "le", "scaled_value": -486, "scale": 0},
+    {"op": "ArithExpr", "kind": "Column", "id": 0, "scale": 2, "col": "l_quantity"},
+    {"op": "ArithExpr", "kind": "Column", "id": 1, "scale": 2, "col": "l_extendedprice"},
+    {"op": "ArithExpr", "kind": "Constant", "id": 2, "scale": 0, "scaled_value": 1},
+    {"op": "ArithExpr", "kind": "Column", "id": 3, "scale": 2, "col": "l_discount"},
+    {"op": "ArithExpr", "kind": "Sub", "id": 4, "scale": 2, "left": 2, "right": 3},
+    {"op": "ArithExpr", "kind": "Mul", "id": 5, "scale": 4, "left": 1, "right": 4},
+    {"op": "ArithExpr", "kind": "Column", "id": 6, "scale": 2, "col": "l_tax"},
+    {"op": "ArithExpr", "kind": "Add", "id": 7, "scale": 2, "left": 2, "right": 6},
+    {"op": "ArithExpr", "kind": "Mul", "id": 8, "scale": 6, "left": 5, "right": 7},
+    {"op": "BitPack", "cols": ["l_returnflag", "l_linestatus"], "bits": [8, 8]},
+    {
+      "op": "DirectArrayAgg",
+      "size": 65536,
+      "aggregates": [
+        {"agg": "sum", "input": 0},
+        {"agg": "sum", "input": 1},
+        {"agg": "sum", "input": 5},
+        {"agg": "sum", "input": 8},
+        {"agg": "avg", "input": 0},
+        {"agg": "avg", "input": 1},
+        {"agg": "avg", "input": 3},
+        {"agg": "count", "input": -1}
+      ]
+    }
+  ],
+  "emit": {
+    "group_cols": ["l_returnflag", "l_linestatus"],
+    "agg_cols": [
+      "sum_qty",
+      "sum_base_price",
+      "sum_disc_price",
+      "sum_charge",
+      "avg_qty",
+      "avg_price",
+      "avg_disc",
+      "count_order"
+    ]
+  },
+  "guards": [
+    {
+      "type": "schema_version",
+      "table": "public.lineitem",
+      "expected_attnum_hash": "FROM_CONTEXT"
+    }
+  ]
+}
