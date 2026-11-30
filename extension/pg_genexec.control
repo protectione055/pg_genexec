@@ -1,0 +1,4 @@
+comment = 'Verified and adaptive execution for single-table grouped aggregates'
+default_version = '0.1'
+module_pathname = '$libdir/pg_genexec'
+relocatable = true
